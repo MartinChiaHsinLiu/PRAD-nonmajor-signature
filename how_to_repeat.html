@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Repeat the Analysis</title>
+<style>
+:root{--bg:#fbfbf9;--fg:#1f2328;--muted:#5b636e;--line:#d9dde3;--card:#ffffff;--accent:#1f5f99;--code:#f1f3f5;--warn-bg:#fff6e5;--warn-line:#e8b04a;--ok:#1d7a46}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15181c;--fg:#e6e8eb;--muted:#9aa3ad;--line:#2f353d;--card:#1c2026;--accent:#7cb3e8;--code:#232830;--warn-bg:#2d2615;--warn-line:#a8812f;--ok:#5cc28b}}
+:root[data-theme="dark"]{--bg:#15181c;--fg:#e6e8eb;--muted:#9aa3ad;--line:#2f353d;--card:#1c2026;--accent:#7cb3e8;--code:#232830;--warn-bg:#2d2615;--warn-line:#a8812f;--ok:#5cc28b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 6px}
+h2{font-size:1.35rem;margin:44px 0 12px;padding-top:10px;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:26px 0 8px}
+p,li{max-width:80ch}
+.sub{color:var(--muted);margin:0 0 22px}
+a{color:var(--accent)}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:0.88em/1.4 "JetBrains Mono",ui-monospace,Consolas,monospace}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;font:0.86rem/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace}
+pre code{background:none;padding:0}
+.tw{overflow-x:auto;margin:10px 0 18px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:0.9rem}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--code);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{background:var(--warn-bg);border-left:4px solid var(--warn-line);padding:10px 14px;border-radius:6px;margin:14px 0}
+nav{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 18px;margin:18px 0}
+nav ol{margin:4px 0;padding-left:22px;columns:2;column-gap:32px}
+nav li{break-inside:avoid}
+.ok{color:var(--ok);font-weight:600}
+@media (max-width:640px){nav ol{columns:1}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>How to repeat the analysis</h1>
+<p class="sub">A 5-gene prognostic signature for non-major-risk prostate cancer · guide for reviewers · code and data are public</p>
+
+<p>This guide explains how to obtain every input, install the software, run the scripts and check that the numbers agree with the paper.
+All inputs are public; only CIBERSORT needs a free registration because its licence does not allow redistribution. Each cohort is
+analysed on its own; no result is based on pooling cohorts.</p>
+
+<nav><b>Contents</b>
+<ol>
+<li><a href="#overview">What the code reproduces</a></li>
+<li><a href="#env">Computing environment</a></li>
+<li><a href="#data">Data sources and versions</a></li>
+<li><a href="#run">Step by step</a></li>
+<li><a href="#steps">What each script does</a></li>
+<li><a href="#check">Checking your results</a></li>
+<li><a href="#notes">Reproducibility notes</a></li>
+<li><a href="#trouble">Troubleshooting</a></li>
+</ol></nav>
+
+<h2 id="overview">1. What the code reproduces</h2>
+<div class="tw"><table>
+<tr><th>Result in the paper</th><th>Script</th><th>Output (results/…)</th></tr>
+<tr><td>Selection of the TCGA-PRAD non-major training set (flow chart)</td><td><code>R/04</code>, <code>R/06</code>, <code>R/18</code>, <code>python/flowchart_tcga.py</code></td><td><code>tables/nonmajor_tcga_*.tsv</code>, <code>tables/flow_counts_tcga.tsv</code>, <code>figures/flowchart_tcga.png</code></td></tr>
+<tr><td>NCCN guideline vs the TCGA criteria (with references)</td><td><code>python/flowchart_nccn.py</code></td><td><code>figures/flowchart_nccn.png</code></td></tr>
+<tr><td>Non-major classification of the validation cohorts</td><td><code>R/05</code> with <code>copy_number/*_segments_paper.tsv</code> (optional recomputation: <code>R/02</code>, <code>R/03</code>)</td><td><code>tables/nonmajor_validation_deepdel.tsv</code></td></tr>
+<tr><td>The 5-gene signature (training procedure; locked genes and weights)</td><td><code>R/07</code> (procedure), <code>signature/locked_signature_genes.tsv</code></td><td><code>tables/signature_retrained.tsv</code></td></tr>
+<tr><td>Per-gene and per-score HR (95% CI), log-rank p, multivariable Cox; KM curves; forest plots (training and each validation cohort)</td><td><code>R/08</code>, <code>R/09</code></td><td><code>tables/survival_per_cohort.tsv</code>, <code>tables/survival_multivariable_coefficients.tsv</code>, <code>figures/km/</code>, <code>figures/forest/</code></td></tr>
+<tr><td>Signature applied to all TCGA-PRAD tumours (supplementary)</td><td><code>R/09</code></td><td><code>tables/survival_tcga_all_tumours.tsv</code>, <code>figures/km/tcga_*.png</code>, <code>figures/forest/forest_tcga_all.png</code></td></tr>
+<tr><td>PSA</td><td><code>R/10</code></td><td><code>tables/psa_per_cohort.tsv</code></td></tr>
+<tr><td>Signature vs tumour microenvironment</td><td><code>R/11</code>, <code>python/tide.py</code>, <code>R/13</code></td><td><code>tables/tme_*.tsv</code>, <code>figures/tme_rho.png</code></td></tr>
+<tr><td>Cells expressing the signature genes (bulk purity correlation, TISCH2 scRNA)</td><td><code>R/14</code></td><td><code>tables/cell_origin_*.tsv</code>, <code>figures/cell_origin_*.png</code></td></tr>
+<tr><td>Drug response of high-risk tumours (15 core drugs, heatmap)</td><td><code>R/15</code>, <code>R/16</code></td><td><code>tables/drug_*.tsv</code>, <code>figures/drug_core_heatmap.png</code></td></tr>
+<tr><td>Correlation between the signature, GPS and CCP</td><td><code>R/17</code></td><td><code>tables/signature_correlation.tsv</code>, <code>figures/signature_correlation.png</code></td></tr>
+</table></div>
+
+<h2 id="env">2. Computing environment</h2>
+<p>The paper's results were produced on the system below. Other recent Linux or macOS systems should work; use the listed versions to get identical numbers.</p>
+<div class="tw"><table>
+<tr><th>Component</th><th>Version used</th></tr>
+<tr><td>Operating system</td><td>CentOS Stream 10, Linux 6.12 x86_64; 24 cores, 250 GB RAM (about 32 GB is enough)</td></tr>
+<tr><td>R</td><td>4.6.0 (2026-04-24), BLAS/LAPACK FlexiBLAS OpenBLAS-OpenMP, LAPACK 3.11.0</td></tr>
+<tr><td>Bioconductor</td><td>3.23</td></tr>
+<tr><td>Key R packages</td><td>data.table 1.18.4, survival 3.8-6, survminer 0.5.2, ggplot2 4.0.3, glmnet 5.0, crlmm 1.70.0, genomewidesnp6Crlmm 1.0.7, DNAcopy 1.86.0, illuminaio 0.54.0, GEOquery 2.80.0, illuminaHumanv4.db 1.26.0, org.Hs.eg.db 3.23.1, TxDb.Hsapiens.UCSC.hg19.knownGene 3.22.1, immunedeconv 2.1.4 (GitHub omnideconv/immunedeconv@e625e6c), oncoPredict 1.3.1, readxl 1.5.0</td></tr>
+<tr><td>All R packages</td><td><code>environment/R_packages.tsv</code>: 272 packages (direct and recursive dependencies) with version and source</td></tr>
+<tr><td>Python</td><td>3.14.6 (Anaconda); tidepy 1.3.9, pandas 3.1.1, numpy 2.5.4 (<code>environment/python_requirements.txt</code>)</td></tr>
+<tr><td>Other</td><td>ImageMagick 7.1.1-47 with librsvg (<code>magick</code>, for the two flow charts); <code>curl</code>, <code>gzip</code>, <code>unzip</code>, <code>tar</code></td></tr>
+<tr><td>CIBERSORT</td><td>R script v1.02 (2015-02-02) and LM22 signature matrix, obtained from the authors (see 3)</td></tr>
+</table></div>
+<pre><code># from the repository root
+Rscript environment/install_R_packages.R      # Bioconductor 3.23, CRAN versions pinned, GitHub packages at the recorded commits
+pip install -r environment/python_requirements.txt</code></pre>
+
+<h2 id="data">3. Data sources and versions</h2>
+<p>All files are downloaded by the scripts in <code>download/</code> into <code>data/raw/</code> (about 27 GB). <code>download/checksums.md5</code> holds the md5 of every file used for the paper; <code>download/check_downloads.sh</code> compares your files with them.</p>
+<div class="tw"><table>
+<tr><th>Source</th><th>Files</th><th>Version / date of our download</th><th>Used for</th><th>Script</th></tr>
+<tr><td>cBioPortal datahub <a href="https://github.com/cBioPortal/datahub">github.com/cBioPortal/datahub</a></td><td><code>prad_tcga_pan_can_atlas_2018</code> (RSEM, mutations, GISTIC CNA, SV, hg19 segments, clinical incl. PFI, MSI, TMB), <code>prad_tcga_pub</code> (PSA), <code>prad_mskcc</code> (gene list), <code>prostate_dkfz_2018</code> (RPKM, mutations, clinical)</td><td>archives downloaded 2026-10-25 (TCGA), 2026-11-01 (MSKCC), 2026-11-10 (DKFZ); not versioned, see md5</td><td>TCGA classification, clinical; DKFZ cohort</td><td><code>01_cbioportal.sh</code></td></tr>
+<tr><td>UCSC Xena GDC hub <a href="https://xenabrowser.net/datapages/?cohort=GDC%20TCGA%20Prostate%20Cancer%20(PRAD)">xenabrowser.net</a></td><td><code>TCGA-PRAD.star_tpm.tsv.gz</code>, <code>gencode.v36.annotation.gtf.gene.probemap</code></td><td>GDC STAR TPM (GENCODE v36); downloaded 2026-11-11</td><td>training expression (log2(TPM + 1))</td><td><code>02_tcga.sh</code></td></tr>
+<tr><td>NCI GDC <a href="https://portal.gdc.cancer.gov">portal.gdc.cancer.gov</a></td><td>BCR Biotab <code>nationwidechildrens.org_clinical_patient_prad.txt</code> (file 06efd272-a76f-4703-98b8-dfa751c0f019), <code>..._follow_up_v1.0_prad.txt</code> (e0389b2e-debe-4722-a334-a548ff6316d5)</td><td>downloaded 2026-10-25; GDC md5 a471f4e1…, 6bb7c9e4…</td><td>Gleason, pT, age</td><td><code>02_tcga.sh</code></td></tr>
+<tr><td>GDC PanCanAtlas publication <a href="https://gdc.cancer.gov/about-data/publications/pancanatlas">gdc.cancer.gov</a></td><td><code>TCGA_mastercalls.abs_tables_JSedit.fixed.txt</code> (file 4f277128-f793-4354-a13d-30cc7fe9f6b5)</td><td>fixed publication file</td><td>ABSOLUTE purity</td><td><code>02_tcga.sh</code></td></tr>
+<tr><td>NCBI GEO <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE70770">GSE70770</a> (Ross-Adams et al. 2015)</td><td>HT-12 series matrix (GPL10558); 180 SNP6 CEL files (GPL6801, Stockholm); 456 Omni2.5 IDAT files (GPL16104 / GPL20641, CamCaP) and the GPL20641 manifest</td><td>public since 2015; file lists in <code>download/manifests/</code></td><td>Stockholm and CamCaP expression, clinical, copy number</td><td><code>03_geo.sh</code></td></tr>
+<tr><td>ICGC 25K data portal, release 28 (<a href="https://object.genomeinformatics.org/icgc25k-open">object.genomeinformatics.org/icgc25k-open</a>)</td><td>PRAD-CA (CPC-GENE) <code>exp_array</code></td><td>release 28</td><td>gene universe only</td><td><code>04_icgc.sh</code></td></tr>
+<tr><td>oncoPredict training data, OSF <a href="https://osf.io/c6tfx/">osf.io/c6tfx</a></td><td><code>DataFiles.zip</code> (GDSC2, CTRP2, GLDS compound annotation)</td><td>archive dated 2022-04-06</td><td>drug-response prediction</td><td><code>05_oncopredict_tisch2.sh</code></td></tr>
+<tr><td>TISCH2 <a href="http://tisch.comp-genomics.org">tisch.comp-genomics.org</a></td><td>PRAD_GSE141445, PRAD_GSE176031, PRAD_GSE137829: <code>_Expression.zip</code>, <code>_CellMetainfo_table.tsv</code></td><td>files dated 2022</td><td>cell-type expression of the signature genes</td><td><code>05_oncopredict_tisch2.sh</code></td></tr>
+<tr><td>CIBERSORT <a href="https://cibersortx.stanford.edu">cibersortx.stanford.edu</a></td><td><code>CIBERSORT.R</code> v1.02, <code>LM22.txt</code></td><td>registration required; put both in <code>data/raw/cibersort/</code></td><td>TME deconvolution</td><td>manual: <code>download/06_cibersort_manual.md</code></td></tr>
+</table></div>
+<p>The guideline used to define non-major tumours is the NCCN Clinical Practice Guidelines in Oncology, Prostate Cancer v5.2026 (2026-01-23), read through the NCCN Guidelines for Patients, Advanced-Stage Prostate Cancer 2026; the references are printed on <code>figures/flowchart_nccn.png</code>. It is not an input file of the code; the gene lists are written in <code>R/00_setup.R</code> and <code>R/04_nonmajor_tcga.R</code>.</p>
+
+<h2 id="run">4. Step by step</h2>
+<pre><code>git clone https://github.com/MartinChiaHsinLiu/PRAD-nonmajor-signature.git
+cd PRAD-nonmajor-signature
+
+# 1. software (section 2)
+Rscript environment/install_R_packages.R
+pip install -r environment/python_requirements.txt
+
+# 2. data (about 27 GB; the GEO raw arrays take the longest)
+bash download/download_all.sh             # ends with an md5 report
+#    then add data/raw/cibersort/CIBERSORT.R and LM22.txt by hand
+
+# 3. analysis (about 3-4 h on 24 cores; uses the copy-number segments of the paper)
+bash run_all.sh
+#    or, to recompute the copy-number segments from the raw arrays as well (several hours more; see section 7):
+PRAD_RESEGMENT=1 bash run_all.sh</code></pre>
+<p>Optional environment variables: <code>PRAD_DATA</code> and <code>PRAD_RESULTS</code> (default <code>./data</code> and <code>./results</code>), <code>PRAD_CORES</code> (default 20), <code>PRAD_RESEGMENT=1</code> to run steps 2–3 and use their segments in step 5 (default: the segment files of the paper in <code>copy_number/</code>), <code>PRAD_RETRAIN=1</code> to include the signature training procedure (step 7). Every script can also be run alone, in order, with <code>Rscript R/&lt;script&gt;.R</code> from the repository root; each one reads only the outputs of earlier steps.</p>
+
+<h2 id="steps">5. What each script does</h2>
+<div class="tw"><table>
+<tr><th>Step</th><th>Script</th><th>What it does</th><th>Time*</th></tr>
+<tr><td class="n">0</td><td><code>R/00_setup.R</code></td><td>Paths, NCCN gene lists, score definitions: signature = Σ weight × log2 expression; GPS = published module weights (Klein et al. 2014, SRD5A2 not available); CCP = mean of 28 of the 31 cell-cycle genes (Cuzick et al. 2011). The same values are used for all three scores; no z-scores.</td><td></td></tr>
+<tr><td class="n">1</td><td><code>R/01_cohorts.R</code></td><td>Expression and clinical data: TCGA (RSEM for the gene filter; Biotab, PFI, PSA), CamCaP and Stockholm (HT-12 series matrix, highest-mean probe per gene), gene lists of CPC-GENE and MSKCC.</td><td class="n">5 min</td></tr>
+<tr><td class="n">2</td><td><code>R/02_cn_stockholm_snp6.R</code></td><td>Stockholm SNP6: crlmm genotyping and copy number of 180 arrays, tumour minus matched-normal log R ratio, CBS segmentation. Optional (<code>PRAD_RESEGMENT=1</code>), see 7.</td><td class="n">4–6 h</td></tr>
+<tr><td class="n">3</td><td><code>R/03_cn_camcap_omni.R</code></td><td>CamCaP Omni2.5: total intensity from IDATs, tumour minus matched normal, 10-probe bins, CBS segmentation. Optional (<code>PRAD_RESEGMENT=1</code>), see 7.</td><td class="n">1 h</td></tr>
+<tr><td class="n">4</td><td><code>R/04_nonmajor_tcga.R</code></td><td>NCCN v5.2026 classification of TCGA-PRAD: deleterious HRR (olaparib and talazoparib lists) or MMR alteration, MSI-H, TMB ≥ 10, tumour-agnostic targets. Non-major = none of them.</td><td class="n">&lt;1 min</td></tr>
+<tr><td class="n">5</td><td><code>R/05_nonmajor_validation.R</code></td><td>Validation cohorts with the DNA data each has: DKFZ mutations and TMB; Stockholm and CamCaP deep deletions (threshold calibrated on TCGA GISTIC calls, confirmed by low own-gene mRNA). Reads <code>copy_number/*_segments_paper.tsv</code> by default.</td><td class="n">2 min</td></tr>
+<tr><td class="n">6</td><td><code>R/06_analysis_data.R</code></td><td>Analysis object; gene universe = genes measured in all six cohorts, minus the NCCN genes, median log2 RSEM ≥ 3 in TCGA (11,754 genes).</td><td class="n">2 min</td></tr>
+<tr><td class="n">7</td><td><code>R/07_train_signature.R</code></td><td>Training procedure (optional, see 7): mean TPM &gt; 10 (7,240 genes), Cox score test top 500, stability selection (500 × 50% LASSO-Cox), 5 most frequent genes, ridge Cox weights.</td><td class="n">10 min</td></tr>
+<tr><td class="n">8</td><td><code>R/08_scores.R</code></td><td>Signature, GPS and CCP of the non-major tumours (TCGA log2(TPM + 1); DKFZ log2(TPM + 1) from RPKM; arrays log2 values).</td><td class="n">1 min</td></tr>
+<tr><td class="n">9</td><td><code>R/09_survival.R</code></td><td>60-month follow-up, high vs low = cohort median. Cox HR (95% CI), log-rank p, multivariable Cox (group + Grade Group 1–5 + pT3; CamCaP Grade Group only) with all coefficients, Harrell's C; per gene; all TCGA tumours; KM curves and forest plots.</td><td class="n">3 min</td></tr>
+<tr><td class="n">10</td><td><code>R/10_psa.R</code></td><td>PSA by risk group, correlation of the scores with PSA, Cox adjusted for PSA.</td><td class="n">&lt;1 min</td></tr>
+<tr><td class="n">11</td><td><code>R/11_tme_deconvolution.R</code></td><td>TIMER, CIBERSORT, quanTIseq, MCP-counter, EPIC, xCell, ESTIMATE (immunedeconv); each cohort × method in its own R process. quanTIseq and EPIC results of the two array cohorts are flagged and not used.</td><td class="n">1 h</td></tr>
+<tr><td class="n">12</td><td><code>python/tide.py</code></td><td>TIDE (cancer type "Other") on genes centred within each cohort.</td><td class="n">2 min</td></tr>
+<tr><td class="n">13</td><td><code>R/13_tme_signature.R</code></td><td>Scores vs ESTIMATE purity / immune / stromal score and ABSOLUTE purity; variance explained; all TME features; Cox adjusted for each TME measure.</td><td class="n">5 min</td></tr>
+<tr><td class="n">14</td><td><code>R/14_cell_origin.R</code></td><td>Correlation of each signature gene with purity and immune / stromal scores; TISCH2 cell-type mean expression and transcript share.</td><td class="n">2 min</td></tr>
+<tr><td class="n">15</td><td><code>R/15_drug_oncopredict.R</code></td><td>oncoPredict calcPhenotype (GDSC2 IC50, CTRP2 AUC; ComBat, power transform, vignette settings); 24 single-threaded jobs.</td><td class="n">2–3 h</td></tr>
+<tr><td class="n">16</td><td><code>R/16_drug_response.R</code></td><td>Per cohort: Cliff's delta and Wilcoxon p (BH FDR) of high vs low risk; cell-line percentiles; core drugs = high-risk more sensitive (FDR &lt; 0.05) in ≥ 3 cohorts and none opposite, ranked by signed Stouffer p (√n weights); heatmap.</td><td class="n">5 min</td></tr>
+<tr><td class="n">17</td><td><code>R/17_signature_correlation.R</code></td><td>Spearman correlation between the signature, GPS and CCP, agreement of the median split; bubble heatmap.</td><td class="n">&lt;1 min</td></tr>
+<tr><td class="n">18</td><td><code>R/18_flow_counts.R</code>, <code>python/flowchart_*.py</code></td><td>Counts of the TCGA selection flow chart; the two flow charts.</td><td class="n">&lt;1 min</td></tr>
+</table></div>
+<p class="sub">* On 24 cores; steps 2, 11 and 15 dominate (step 15 took 2 h 20 min in our repeat run).</p>
+
+<h2 id="check">6. Checking your results</h2>
+<p>With the same input files (<code>download/check_downloads.sh</code> reports no difference) and the package versions of section 2, the numbers below should be reproduced exactly. We repeated the whole pipeline from the raw files with the code in this repository and compared every table with the original analysis (cohorts, non-major calls, scores, survival, PSA, TME deconvolution, TIDE, cell of origin, oncoPredict predictions, drug tables, correlation, flow-chart counts): <span class="ok">all values agreed</span> (differences ≤ 1e-12, floating-point rounding), with the two exceptions explained in section 7 (signature training; one borderline Stockholm copy-number call when the segments are recomputed).</p>
+<h3>Non-major tumours</h3>
+<div class="tw"><table>
+<tr><th>Cohort</th><th>Tumours classified</th><th>Non-major</th><th>Non-major with outcome (n / events)</th></tr>
+<tr><td>TCGA-PRAD (training, PFI)</td><td class="n">489</td><td class="n">396</td><td class="n">385 / 65 (with GDC STAR TPM)</td></tr>
+<tr><td>Stockholm (BCR)</td><td class="n">89</td><td class="n">80</td><td class="n">78 / 32</td></tr>
+<tr><td>CamCaP (BCR)</td><td class="n">105</td><td class="n">90</td><td class="n">90 / 14</td></tr>
+<tr><td>DKFZ (BCR)</td><td class="n">82 (one sample per patient)</td><td class="n">82</td><td class="n">82 / 18</td></tr>
+</table></div>
+<h3>Main survival results (<code>tables/survival_per_cohort.tsv</code>; 60-month follow-up)</h3>
+<div class="tw"><table>
+<tr><th>Cohort</th><th>Score</th><th>HR high vs low (95% CI)</th><th>Log-rank p</th><th>Multivariable HR (95% CI)</th><th>p</th></tr>
+<tr><td>TCGA</td><td>5-gene signature</td><td class="n">4.28 (2.37–7.74)</td><td class="n">1.5e-7</td><td class="n">2.84 (1.51–5.32)</td><td class="n">0.0012</td></tr>
+<tr><td>TCGA</td><td>GPS</td><td class="n">1.79 (1.08–2.96)</td><td class="n">0.022</td><td class="n">0.86 (0.49–1.49)</td><td class="n">0.58</td></tr>
+<tr><td>TCGA</td><td>CCP</td><td class="n">2.20 (1.31–3.70)</td><td class="n">0.0023</td><td class="n">1.19 (0.68–2.08)</td><td class="n">0.54</td></tr>
+<tr><td>Stockholm</td><td>5-gene signature</td><td class="n">2.62 (1.26–5.45)</td><td class="n">0.0073</td><td class="n">1.82 (0.79–4.16)</td><td class="n">0.16</td></tr>
+<tr><td>CamCaP</td><td>5-gene signature</td><td class="n">2.44 (0.81–7.35)</td><td class="n">0.10</td><td class="n">1.95 (0.61–6.20)</td><td class="n">0.26</td></tr>
+<tr><td>DKFZ</td><td>5-gene signature</td><td class="n">2.16 (0.81–5.77)</td><td class="n">0.11</td><td class="n">1.78 (0.62–5.14)</td><td class="n">0.29</td></tr>
+<tr><td>DKFZ</td><td>GPS</td><td class="n">6.54 (1.89–22.68)</td><td class="n">6.6e-4</td><td class="n">2.13 (0.49–9.21)</td><td class="n">0.31</td></tr>
+<tr><td>All TCGA tumours (n 475)</td><td>5-gene signature</td><td class="n">3.79</td><td class="n">2.5e-8</td><td class="n">2.34</td><td class="n">0.0019</td></tr>
+</table></div>
+<p>The training cohort numbers of the signature are apparent (it was trained there). The multivariable model of CamCaP and DKFZ contains Grade Group coefficients that are not estimable because no Grade Group 1 tumour has an event within 60 months; the signature HR is estimable and is the value reported.</p>
+
+<h2 id="notes">7. Reproducibility notes</h2>
+<div class="note"><b>The signature training cannot be repeated draw for draw.</b> The stability selection (step 7) drew its 500 subsamples in parallel with <code>parallel::mclapply</code> and R's default Mersenne-Twister generator; in that setting every worker is re-seeded from its process ID and time, so the original run (2026-11-11) cannot be replayed exactly. All selection frequencies were below 0.5, so the five most frequent genes were taken, and the genes ranked 4–6 lie close together: re-runs give the same procedure but can select a different 4th or 5th gene (for example PPP2R5B instead of SLC16A9). The signature used in the paper was locked on 2026-11-11, before any validation cohort was scored, and is distributed as <code>signature/locked_signature_genes.tsv</code>; every later step reads that file. Step 7 is therefore optional and writes to <code>tables/signature_retrained.tsv</code> without touching the locked file.</div>
+<ul>
+</ul>
+<div class="note"><b>Copy-number segmentation (steps 2–3).</b> DNAcopy's CBS uses random permutations to accept change points, and the original run had no seed, so its segments cannot be replayed exactly. The public scripts set a seed (20261111). In our repeat run from the raw arrays: CamCaP segments differed slightly (12,750 vs 12,708 segments), but all 105 CamCaP non-major calls were identical. In Stockholm, 88 of 89 calls were identical; one tumour (STKHLM6929) is borderline: its FANCA value is −0.143 with the original segments and −0.213 with the recomputed ones, against a threshold of −0.167, so with recomputed segments it counts as major and the Stockholm non-major group would be 79 tumours (36 BCR) instead of 80 (37). The segment files used in the paper are therefore distributed in <code>copy_number/</code> (<code>stockholm_segments_paper.tsv</code>, <code>camcap_segments_paper.tsv</code>; md5 in <code>copy_number/checksums.md5</code>), and step 5 reads them by default. <code>PRAD_RESEGMENT=1 bash run_all.sh</code> recomputes them; steps 2–3 then show how the segmentation was done, and step 5 uses the new segments.</div>
+<ul>
+<li><b>Data updates.</b> cBioPortal datahub archives and the UCSC Xena hub are not versioned. If <code>check_downloads.sh</code> reports a different file, numbers may change slightly; the md5 list identifies the exact files we used.</li>
+<li><b>No z-scores.</b> RNA-seq values are log2(TPM + 1) and array values are the distributed log2 values; the signature, GPS and CCP are computed on the same values. Only the deep-deletion confirmation of step 5 uses a within-cohort z-score of the gene's own mRNA, as a classification check.</li>
+<li><b>Each cohort on its own.</b> All statistics are computed per cohort; the drug ranking uses a signed Stouffer combination of per-cohort tests only to order drugs that pass in at least three cohorts.</li>
+<li><b>Run time and memory.</b> crlmm (step 2) writes large <code>ff</code> files to <code>data/proc/cn/stockholm_ff</code> (about 8 GB) and caches the log R ratios; a re-run skips the genotyping.</li>
+</ul>
+
+<h2 id="trouble">8. Troubleshooting</h2>
+<ul>
+<li><b>GEO downloads stop.</b> <code>download/03_geo.sh</code> retries each file five times and skips files that are already complete; run it again.</li>
+<li><b>Step 11 fails at CIBERSORT.</b> <code>data/raw/cibersort/CIBERSORT.R</code> and <code>LM22.txt</code> are missing (licence; section 3).</li>
+<li><b>quanTIseq crashes after CIBERSORT in the same R session.</b> That is why step 11 runs every method in its own process; do not merge the runs.</li>
+<li><b>oncoPredict jobs stall.</b> Step 15 runs single-threaded jobs (<code>OPENBLAS_NUM_THREADS=1</code>); lower <code>PRAD_CORES</code> on small machines. Logs are in <code>data/proc/oncopredict/chunks/</code>.</li>
+<li><b>Flow charts are not rendered.</b> Install ImageMagick 7 with SVG support (<code>magick -list format | grep SVG</code>).</li>
+</ul>
+</main>
+</body>
+</html>
