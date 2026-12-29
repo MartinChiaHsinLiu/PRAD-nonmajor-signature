@@ -28,9 +28,10 @@ Tables are written to `results/tables/`, figures to `results/figures/`.
 |---|---|
 | `download/` | one script per data source, sample manifests for the GEO raw arrays, md5 of every input file used in the paper |
 | `R/00_setup.R` | paths, constants (NCCN gene lists), score definitions (5-gene signature, GPS, CCP) |
-| `R/01`–`R/18`, `python/` | the analysis steps, in the order of `run_all.sh` |
+| `R/01`–`R/22`, `python/` | the analysis steps, in the order of `run_all.sh` (numbering follows the order features were added; not every number 1-22 is used) |
 | `signature/locked_signature_genes.tsv` | the locked 5-gene signature (genes and weights) used in every analysis |
 | `copy_number/` | Stockholm (SNP6) and CamCaP (Omni2.5) copy-number segments used in the paper (see below) |
+| `scrna/` | small derived tables (pseudobulk, cell-type, Visium) behind main result 6 (signature in malignant vs benign luminal scRNA), used by default by `R/22_scrna_malignant.R`; see its header for how they were derived and why the raw-data recompute is not provided |
 | `environment/` | R and Python package versions, installer |
 
 ## The locked signature

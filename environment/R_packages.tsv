@@ -12,8 +12,10 @@ glmnet	5.0	CRAN	TRUE
 illuminaHumanv4.db	1.26.0	Bioconductor 3.23	TRUE
 illuminaio	0.54.0	Bioconductor 3.23	TRUE
 immunedeconv	2.1.4	GitHub omnideconv/immunedeconv@e625e6c28ed1	TRUE
+metafor	5.2.1	CRAN	TRUE
 oncoPredict	1.3.1	CRAN	TRUE
 org.Hs.eg.db	3.23.1	Bioconductor 3.23	TRUE
+patchwork	1.3.2	CRAN	TRUE
 readxl	1.5.0	CRAN	TRUE
 survival	3.8-6	CRAN	TRUE
 survminer	0.5.2	CRAN	TRUE

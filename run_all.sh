@@ -22,14 +22,21 @@ step Rscript R/07_train_signature.R         # signature training procedure (opti
 fi
 step Rscript R/08_scores.R                  # signature, GPS, CCP scores                                  ~1 min
 step Rscript R/09_survival.R                # Cox, log-rank, KM, forest plots, all-TCGA (S1)              ~3 min
+step Rscript R/09b_pooled_validation.R      # pooled validation (REML, stratified Cox, pooled C, head-to-head) ~5 min
+step Rscript R/22_scrna_malignant.R         # main result 6: signature in malignant vs benign luminal scRNA (+ S14.6 Visium) <1 min
 step Rscript R/10_psa.R                     # PSA                                                        <1 min
 step Rscript R/11_tme_deconvolution.R       # TIMER, CIBERSORT, quanTIseq, MCP-counter, EPIC, xCell, ESTIMATE ~1 h
 step python python/tide.py                  # TIDE                                                       ~2 min
 step Rscript R/13_tme_signature.R           # scores vs TME                                               ~5 min
 step Rscript R/14_cell_origin.R             # bulk purity correlation + TISCH2 scRNA                      ~2 min
+step python python/hpa_cell_origin.py       # Human Protein Atlas single-cell + IHC (S7.4)                ~2 min
+step python python/hpa_images.py            # HPA IHC image montage (S7.4; needs ImageMagick `magick`)    ~2 min
+step Rscript R/21_liquid_biopsy.R           # liquid biopsy feasibility: GTEx blood, CTC detection (S8)   ~2 min
 step Rscript R/15_drug_oncopredict.R        # oncoPredict (GDSC2, CTRP2)                                  ~1-2 h
 step Rscript R/16_drug_response.R           # high vs low risk drug response, core drugs, heatmap         ~5 min
+step Rscript R/19_pten_subgroup.R           # PTEN-intact subgroup re-evaluation (S11)                    ~3 min
 step Rscript R/17_signature_correlation.R   # correlation between signature, GPS, CCP                    <1 min
+step Rscript R/20_incremental_value.R       # incremental value over GPS / CCP (S13)                      ~2 min
 step Rscript R/18_flow_counts.R             # TCGA flow-chart counts                                     <1 min
 step python python/flowchart_tcga.py        # TCGA selection flow chart (needs ImageMagick `magick`)
 step python python/flowchart_nccn.py        # NCCN guideline vs TCGA criteria

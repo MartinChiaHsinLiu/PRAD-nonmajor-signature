@@ -8,5 +8,7 @@ bash download/02_tcga.sh
 bash download/04_icgc.sh
 bash download/05_oncopredict_tisch2.sh
 bash download/03_geo.sh
+bash download/07_liquid_biopsy.sh
+bash download/08_hpa.sh
 bash download/check_downloads.sh
 echo "CIBERSORT.R and LM22.txt must be added by hand: see download/06_cibersort_manual.md"
